@@ -24,6 +24,14 @@ const TYPE_ICONS = {
   coaching: UserCheck,
 };
 
+type SessionItem = {
+  time: string;
+  title: string;
+  coach?: string;
+  zone?: string;
+  type?: string;
+};
+
 export default function Timetable() {
   const [selectedMobileDay, setSelectedMobileDay] = useState(
     DAYS[0] || "Monday",
@@ -31,8 +39,8 @@ export default function Timetable() {
 
   // Group sessions by time slot across all days so the desktop matrix aligns rows cleanly
   const { timeSlots, gridMap } = useMemo(() => {
-    const slotsSet = new Set();
-    const map = {};
+    const slotsSet = new Set <string>();
+    const map: Record<string, SessionItem[]> = {};
 
     DAYS.forEach((day) => {
       const daySessions = timetableSchedule[day] || [];

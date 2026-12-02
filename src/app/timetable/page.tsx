@@ -14,8 +14,6 @@ import {
   UserCheck,
 } from "lucide-react";
 
-const DAYS = Object.keys(timetableSchedule);
-
 const TYPE_ICONS = {
   strength: Dumbbell,
   hiit: Flame,
@@ -34,8 +32,13 @@ type SessionItem = {
   type?: string;
 };
 
+type TimetableScheduleMap = Record<string, SessionItem[]>;
+
+const scheduleByDay = timetableSchedule as TimetableScheduleMap;
+const DAYS = Object.keys(scheduleByDay);
+
 export default function Timetable() {
-  const [selectedMobileDay, setSelectedMobileDay] = useState(
+  const [selectedMobileDay, setSelectedMobileDay] = useState<string>(
     DAYS[0] || "Monday",
   );
 
@@ -45,7 +48,7 @@ export default function Timetable() {
     const map: Record<string, SessionItem[]> = {};
 
     DAYS.forEach((day) => {
-      const daySessions = timetableSchedule[day] || [];
+      const daySessions: SessionItem[] = scheduleByDay[day] || [];
       daySessions.forEach((session) => {
         slotsSet.add(session.time);
         const key = `${session.time}__${day}`;
@@ -63,7 +66,7 @@ export default function Timetable() {
     return { timeSlots: orderedSlots, gridMap: map };
   }, []);
 
-  const mobileSessions = timetableSchedule[selectedMobileDay] || [];
+  const mobileSessions: SessionItem[] = scheduleByDay[selectedMobileDay] || [];
 
   return (
     <>
@@ -176,7 +179,8 @@ export default function Timetable() {
                         {slot}
                       </th>
                       {DAYS.map((day) => {
-                        const cellSessions = gridMap[`${slot}__${day}`] || [];
+                        const cellSessions: SessionItem[] =
+                          gridMap[`${slot}__${day}`] || [];
                         return (
                           <td
                             key={`${slot}-${day}`}

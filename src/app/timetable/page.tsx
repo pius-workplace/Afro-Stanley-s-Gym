@@ -22,7 +22,9 @@ const TYPE_ICONS = {
   core: HeartPulse,
   group: Sparkles,
   coaching: UserCheck,
-};
+} as const;
+
+type SessionType = keyof typeof TYPE_ICONS;
 
 type SessionItem = {
   time: string;
@@ -39,7 +41,7 @@ export default function Timetable() {
 
   // Group sessions by time slot across all days so the desktop matrix aligns rows cleanly
   const { timeSlots, gridMap } = useMemo(() => {
-    const slotsSet = new Set <string>();
+    const slotsSet = new Set<string>();
     const map: Record<string, SessionItem[]> = {};
 
     DAYS.forEach((day) => {
@@ -111,7 +113,9 @@ export default function Timetable() {
                 </div>
               ) : (
                 mobileSessions.map((session) => {
-                  const Icon = TYPE_ICONS[session.type] || Dumbbell;
+                  const Icon =
+                    (session.type && TYPE_ICONS[session.type as SessionType]) ||
+                    Dumbbell;
                   return (
                     <article
                       key={`${selectedMobileDay}-${session.time}-${session.title}`}
